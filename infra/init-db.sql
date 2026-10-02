@@ -1,0 +1,4 @@
+CREATE DATABASE catalog;
+CREATE DATABASE ordering;
+CREATE DATABASE inventory;
+CREATE DATABASE payment;
