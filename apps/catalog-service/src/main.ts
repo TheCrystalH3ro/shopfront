@@ -3,6 +3,7 @@ import { AppModule } from './app.module';
 import { ConfigService } from '@nestjs/config';
 import { Env } from './config/env.schema';
 import { ValidationPipe } from '@nestjs/common';
+import { DomainErrorFilter } from './shared/domain-error.filter';
 
 async function bootstrap() 
 {
@@ -15,6 +16,8 @@ async function bootstrap()
       transform: true
     })
   );
+
+  app.useGlobalFilters(new DomainErrorFilter());
 
   const config = app.get<ConfigService<Env, true>>(ConfigService);
 
