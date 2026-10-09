@@ -13,6 +13,12 @@ export class HealthController
         return { status: 'ok' };
     }
 
+    @Get('midnight')
+    midnightInfo()
+    {
+        return { hours: this.midnight.hoursUntilMidnight() };
+    }
+
     @Post('echo')
     echo(@Body() dto: EchoDto) 
     {
