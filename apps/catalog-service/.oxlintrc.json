@@ -6,5 +6,27 @@
   },
   "env": {
     "node": true
-  }
+  },
+  "overrides": [
+    {
+      "files": ["src/domain/**/*.ts", "src/shared/domain/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@nestjs/*", "typeorm", "typeorm/*"],
+                "message": "Domain layer must not depend on frameworks or ORM."
+              },
+              {
+                "group": ["**/application/**", "**/infrastructure/**", "**/presentation/**"],
+                "message": "Domain must not depend on outer layers."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
 }

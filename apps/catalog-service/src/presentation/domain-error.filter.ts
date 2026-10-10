@@ -1,6 +1,6 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpStatus } from "@nestjs/common";
 import type { Response } from 'express'
-import { DomainError } from "./domain-error";
+import { DomainError } from "../shared/domain/domain-error";
 
 @Catch(DomainError)
 export class DomainErrorFilter implements ExceptionFilter<DomainError>
