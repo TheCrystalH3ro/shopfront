@@ -11,7 +11,7 @@ export interface ProductView
 
 export interface ProductReadModel
 {
-    findById(id: string): Promise<ProductView | null>;
+    findPublishedById(id: string): Promise<ProductView | null>;
     listPublished(): Promise<ProductView[]>;
 }
 

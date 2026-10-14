@@ -12,7 +12,7 @@ export class GetProductHandler implements IQueryHandler<GetProductQuery>
 
     async execute(query: GetProductQuery): Promise<ProductView> 
     {
-        const view = await this.readModel.findById(query.productId);
+        const view = await this.readModel.findPublishedById(query.productId);
 
         if (!view)
         {

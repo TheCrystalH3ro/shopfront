@@ -19,9 +19,9 @@ export class InMemoryProductReadModel implements ProductReadModel
 {
     constructor(private readonly repository: InMemoryProductRepository) {}
 
-    async findById(id: string): Promise<ProductView | null> 
+    async findPublishedById(id: string): Promise<ProductView | null> 
     {
-        const state = this.repository.allStates().find((s) => s.id.value === id);
+        const state = this.repository.allStates().find((s) => s.id.value === id && s.status === 'PUBLISHED');
         return state ? toView(state) : null;
     }
 

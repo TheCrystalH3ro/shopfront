@@ -23,9 +23,9 @@ export class TypeOrmProductReadModel implements ProductReadModel
         private readonly rows: Repository<ProductOrmEntity>,
     ) {}
 
-    async findById(id: string): Promise<ProductView | null> 
+    async findPublishedById(id: string): Promise<ProductView | null> 
     {
-        const row = await this.rows.findOneBy({ id });
+        const row = await this.rows.findOneBy({ id, status: 'PUBLISHED' });
         return row ? toView(row) : null;
     }
 
