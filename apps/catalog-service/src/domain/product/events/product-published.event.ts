@@ -1,11 +1,10 @@
-import { DomainEvent } from "../../../shared/domain/domain-event";
+import { DomainEvent } from '../../../shared/domain/domain-event';
 
-export class ProductPublished implements DomainEvent
-{
-    readonly occurredAt = new Date();
+export class ProductPublished implements DomainEvent {
+  readonly occurredAt = new Date();
 
-    constructor(
-        public readonly productId: string,
-        public readonly sku: string
-    ) {}
+  constructor(
+    public readonly productId: string,
+    public readonly sku: string,
+  ) {}
 }

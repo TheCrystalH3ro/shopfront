@@ -1,3 +1,3 @@
-import { DomainError } from "./domain-error";
+import { DomainError } from './domain-error';
 
 export class NotFoundError extends DomainError {}

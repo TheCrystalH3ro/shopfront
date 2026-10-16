@@ -25,7 +25,7 @@ describe('TypeOrmProductRepository (integration)', () => {
   beforeAll(async () => {
     const url = process.env.TEST_DATABASE_URL;
     if (!url) {
-        throw new Error('TEST_DATABASE_URL is not set (see apps/catalog-service/.env)');
+      throw new Error('TEST_DATABASE_URL is not set (see apps/catalog-service/.env)');
     }
     dataSource = new DataSource({ ...dataSourceOptions, url });
     await dataSource.initialize();
@@ -39,7 +39,7 @@ describe('TypeOrmProductRepository (integration)', () => {
 
   afterAll(async () => {
     if (dataSource?.isInitialized) {
-        await dataSource.destroy();
+      await dataSource.destroy();
     }
   });
 

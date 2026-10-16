@@ -3,10 +3,10 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devServer: { port: 3001 },
   runtimeConfig: {
-    catalogApiUrl: 'http://localhost:3000'
+    catalogApiUrl: 'http://localhost:3000',
   },
   routeRules: {
-    '/': { redirect: '/products' }
+    '/': { redirect: '/products' },
   },
-  devtools: { enabled: true }
-})
+  devtools: { enabled: true },
+});

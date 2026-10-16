@@ -5,16 +5,15 @@ import { Env } from './config/env.schema';
 import { ValidationPipe } from '@nestjs/common';
 import { DomainErrorFilter } from './presentation/domain-error.filter';
 
-async function bootstrap() 
-{
+async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
       forbidNonWhitelisted: true,
-      transform: true
-    })
+      transform: true,
+    }),
   );
 
   app.useGlobalFilters(new DomainErrorFilter());

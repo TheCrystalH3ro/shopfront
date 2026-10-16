@@ -1,12 +1,10 @@
-import { MigrationInterface, QueryRunner } from "typeorm";
+import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class CreateProducts1700000000000 implements MigrationInterface
-{
-    name = 'CreateProducts1700000000000';
+export class CreateProducts1700000000000 implements MigrationInterface {
+  name = 'CreateProducts1700000000000';
 
-    async up(queryRunner: QueryRunner): Promise<void> 
-    {
-        await queryRunner.query(`
+  async up(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.query(`
             CREATE TABLE products (
                 id             uuid PRIMARY KEY,
                 sku            varchar(32)  NOT NULL,
@@ -18,11 +16,10 @@ export class CreateProducts1700000000000 implements MigrationInterface
             )
         `);
 
-        await queryRunner.query(`CREATE UNIQUE INDEX uq_products_sku ON products (sku)`);
-    }
+    await queryRunner.query(`CREATE UNIQUE INDEX uq_products_sku ON products (sku)`);
+  }
 
-    async down(queryRunner: QueryRunner): Promise<void>
-    {
-        await queryRunner.query(`DROP TABLE products`);
-    }
+  async down(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.query(`DROP TABLE products`);
+  }
 }

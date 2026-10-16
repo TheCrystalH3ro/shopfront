@@ -1,9 +1,7 @@
-import { Command } from "@nestjs/cqrs";
+import { Command } from '@nestjs/cqrs';
 
-export class PublishProductCommand extends Command<void>
-{
-    constructor(public readonly productId: string) 
-    {
-        super();    
-    }
+export class PublishProductCommand extends Command<void> {
+  constructor(public readonly productId: string) {
+    super();
+  }
 }
