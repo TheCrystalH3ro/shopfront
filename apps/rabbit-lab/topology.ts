@@ -26,6 +26,7 @@ await channel.assertQueue(`${main}.retry`, {
 
 await channel.assertQueue('audit.all-events', { durable: true });
 await channel.bindQueue('audit.all-events', EVENTS_EXCHANGE, 'catalog.#');
+await channel.bindQueue('audit.all-events', EVENTS_EXCHANGE, 'ordering.#');
 
 console.log('topology ready');
 await connection.close();
