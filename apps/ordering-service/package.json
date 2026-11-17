@@ -44,6 +44,7 @@
     "@nestjs/mau": "^0.2.6",
     "@nestjs/schematics": "^12.0.0",
     "@nestjs/testing": "^12.0.1",
+    "@shopfront/contracts": "workspace:*",
     "@swc/core": "^1.16.13",
     "@swc/jest": "^0.2.39",
     "@types/express": "^5.0.0",
