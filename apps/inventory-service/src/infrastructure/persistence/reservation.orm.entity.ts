@@ -8,7 +8,7 @@ export class ReservationOrmEntity
     orderId!: string;
 
     @Column({ type: 'varchar', length: 16 })
-    status!: 'RESERVED' | 'REJECTED';
+    status!: 'RESERVED' | 'REJECTED' | 'RELEASED';
 
     @Column({ type: 'jsonb' })
     lines!: ReservationLine[];

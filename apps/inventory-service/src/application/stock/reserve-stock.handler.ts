@@ -34,6 +34,6 @@ export class ReserveStockHandler implements ICommandHandler<ReserveStockCommand>
         });
 
         await this.stock.save(changed);
-        await this.reservations.save(reservation);
+        await this.reservations.add(reservation);
     }
 }

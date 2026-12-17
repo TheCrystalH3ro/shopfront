@@ -8,6 +8,8 @@ import { TypeOrmUnitOfWork } from '../database/typeorm-unit-of-work';
 import { TypeOrmReservationRepository } from '../persistence/typeorm-reservation.repository';
 import { TypeOrmStockItemRepository } from '../persistence/typeorm-stock-item.repository';
 import { InboxProcessor } from './inbox-processor';
+import { ReleaseStockCommand } from '../../application/stock/release-stock.command';
+import { ReleaseStockHandler } from '../../application/stock/release-stock.handler';
 
 const CONSUMER = 'test-consumer';
 const fixedClock: Clock = { now: () => new Date('2026-01-01T10:00:00Z') };
@@ -16,6 +18,7 @@ describe('reserve stock pipeline (integration)', () => {
   let dataSource: DataSource;
   let inbox: InboxProcessor;
   let handler: ReserveStockHandler;
+  let releaseHandler: ReleaseStockHandler;
 
   const seedStock = async (productId: string, onHand: number) => {
     await dataSource.query(
@@ -28,6 +31,9 @@ describe('reserve stock pipeline (integration)', () => {
     inbox.process(CONSUMER, messageId, () =>
       handler.execute(new ReserveStockCommand(orderId, [{ productId, quantity }])),
     );
+
+  const release = (messageId: string, orderId: string) =>
+    inbox.process(CONSUMER, messageId, () => releaseHandler.execute(new ReleaseStockCommand(orderId)));
 
   const reservedOf = async (productId: string): Promise<number> => {
     const [row] = await dataSource.query(
@@ -45,11 +51,18 @@ describe('reserve stock pipeline (integration)', () => {
   beforeAll(async () => {
     dataSource = await createTestDataSource();
     const uow = new TypeOrmUnitOfWork(dataSource);
+    const reservationRepository = new TypeOrmReservationRepository(uow);
+    const stockRepository = new TypeOrmStockItemRepository(uow);
     inbox = new InboxProcessor(uow);
     handler = new ReserveStockHandler(
-      new TypeOrmReservationRepository(uow),
-      new TypeOrmStockItemRepository(uow),
+      reservationRepository,
+      stockRepository,
       fixedClock,
+    );
+    releaseHandler = new ReleaseStockHandler(
+      reservationRepository,
+      stockRepository,
+      fixedClock
     );
   });
 
@@ -164,5 +177,51 @@ describe('reserve stock pipeline (integration)', () => {
 
     expect(await reservedOf(productId)).toBe(1);
     expect(await count('reservations', `status = 'RESERVED'`)).toBe(1);
+  });
+
+  it('releases a reservation and returns the units to stock', async () => {
+    const productId = randomUUID();
+    const orderId = randomUUID();
+    await seedStock(productId, 10);
+    await deliver(randomUUID(), orderId, productId, 3);
+
+    await release(randomUUID(), orderId);
+
+    expect(await reservedOf(productId)).toBe(0);
+    expect(await count('reservations', `status = 'RELEASED'`)).toBe(1);
+    expect(await count('outbox_messages', `routing_key = 'inventory.stock.released'`)).toBe(1);
+  });
+
+  it('releases only once even if the command arrives twice', async () => {
+    const productId = randomUUID();
+    const orderId = randomUUID();
+    await seedStock(productId, 10);
+    await deliver(randomUUID(), orderId, productId, 3);
+
+    await release(randomUUID(), orderId);
+    await release(randomUUID(), orderId); // iné messageId, rovnaký účel
+
+    expect(await reservedOf(productId)).toBe(0); // nie -3
+    expect(await count('outbox_messages', `routing_key = 'inventory.stock.released'`)).toBe(1);
+  });
+
+  it('does nothing when releasing an order that has no reservation', async () => {
+    const result = await release(randomUUID(), randomUUID());
+
+    expect(result).toBe('processed');
+    expect(await count('outbox_messages')).toBe(0);
+  });
+
+  it('does not touch stock when the reservation was rejected', async () => {
+    const productId = randomUUID();
+    const orderId = randomUUID();
+    await seedStock(productId, 2);
+    await deliver(randomUUID(), orderId, productId, 5); // REJECTED
+
+    await release(randomUUID(), orderId);
+
+    expect(await reservedOf(productId)).toBe(0);
+    expect(await count('reservations', `status = 'REJECTED'`)).toBe(1);
+    expect(await count('outbox_messages', `routing_key = 'inventory.stock.released'`)).toBe(0);
   });
 });

@@ -24,7 +24,7 @@ export class TypeOrmReservationRepository implements ReservationRepository
         }) : null;    
     }
 
-    async save(reservation: Reservation): Promise<void> 
+    async add(reservation: Reservation): Promise<void> 
     {
         const events = reservation.pullEvents();
         const manager = this.uow.manager;
@@ -37,6 +37,23 @@ export class TypeOrmReservationRepository implements ReservationRepository
             reasons: [...reservation.reasons],
             createdAt: reservation.createdAt
         });
+
+        if (events.length > 0)
+        {
+            await manager.save(OutboxMessageOrmEntity, events.map(toOutboxRow));
+        }
+    }
+
+    async update(reservation: Reservation): Promise<void>
+    {
+        const events = reservation.pullEvents();
+        const manager = this.uow.manager;
+
+        await manager.update(
+            ReservationOrmEntity,
+            { orderId: reservation.orderId },
+            { status: reservation.status }
+        );
 
         if (events.length > 0)
         {

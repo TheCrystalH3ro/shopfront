@@ -2,9 +2,10 @@ export interface OrderView
 {
     id: string;
     customerId: string;
-    status: 'PENDING' | 'CONFIRMED' | 'REJECTED' | 'CANCELLED';
+    status: 'PENDING' | 'AWAITING_PAYMENT' | 'CONFIRMED' | 'REJECTED' | 'CANCELLING' | 'CANCELLED';
     totalInCents: number;
     currency: string;
+    failureReason: string | null;
     placedAt: string;
     lines: Array<{ productId: string; sku: string; quantity: number; unitPriceInCents: number}>;
 }

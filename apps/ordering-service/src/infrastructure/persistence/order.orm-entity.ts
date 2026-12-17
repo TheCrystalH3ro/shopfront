@@ -19,7 +19,7 @@ export class OrderOrmEntity
     customerId!: string;
 
     @Column({ type: 'varchar', length: 16 })
-    status!: 'PENDING' | 'CONFIRMED' | 'REJECTED' | 'CANCELLED';
+    status!: 'PENDING' | 'AWAITING_PAYMENT' | 'CONFIRMED' | 'REJECTED' | 'CANCELLING' | 'CANCELLED';
 
     @Column({ type: 'char', length: 3 })
     currency!: string;
@@ -29,6 +29,9 @@ export class OrderOrmEntity
 
     @Column({ type: 'jsonb' })
     lines!: OrderLineRow[];
+
+    @Column({ name: 'failure_reason', type: 'varchar', length: 200, nullable: true })
+    failureReason!: string | null;
 
     @Column({ name: 'placed_at', type: 'timestamptz' })
     placedAt!: Date;

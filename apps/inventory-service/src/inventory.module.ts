@@ -19,6 +19,7 @@ import { OrderEventsListener } from "./infrastructure/messaging/order-events.lis
 import { TypeOrmOutboxStore } from "./infrastructure/messaging/typeorm-outbox.store";
 import { RabbitMqPublisher } from "./infrastructure/messaging/rabbitmq.publisher";
 import { OutboxRelay } from "./infrastructure/messaging/outbox-relay";
+import { ReleaseStockHandler } from "./application/stock/release-stock.handler";
 
 @Module({
     imports: [
@@ -35,6 +36,7 @@ import { OutboxRelay } from "./infrastructure/messaging/outbox-relay";
     ],
     providers: [
         ReserveStockHandler,
+        ReleaseStockHandler,
         TypeOrmUnitOfWork,
         { provide: STOCK_ITEM_REPOSITORY, useClass: TypeOrmStockItemRepository },
         { provide: RESERVATION_REPOSITORY, useClass: TypeOrmReservationRepository },

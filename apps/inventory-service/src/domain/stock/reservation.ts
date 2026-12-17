@@ -1,8 +1,9 @@
 import { AggregateRoot } from "../../shared/domain/aggregate-root";
 import { StockRejected } from "./events/stock-rejected.event";
+import { StockReleased } from "./events/stock-released.event";
 import { StockReserved } from "./events/stock-reserved.event";
 
-export type ReservationStatus = 'RESERVED' | 'REJECTED';
+export type ReservationStatus = 'RESERVED' | 'REJECTED' | 'RELEASED';
 
 export interface ReservationLine
 {
@@ -27,7 +28,7 @@ export interface ReservationState
 
 export class Reservation extends AggregateRoot
 {
-    private constructor(private readonly state: ReservationState) 
+    private constructor(private state: ReservationState) 
     {
         super();
     }
@@ -74,5 +75,18 @@ export class Reservation extends AggregateRoot
     get createdAt(): Date
     {
         return this.state.createdAt;
+    }
+
+    release(now: Date): boolean
+    {
+        if (this.state.status !== 'RESERVED')
+        {
+            return false;
+        }
+
+        this.state = { ...this.state, status: 'RELEASED' };
+        this.addEvent(new StockReleased(this.state.orderId, this.state.lines, now));
+
+        return true;
     }
 }

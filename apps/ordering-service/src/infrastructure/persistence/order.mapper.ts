@@ -22,6 +22,7 @@ export const toOrm = (order: Order): OrderOrmEntity =>
         currency: l.unitPrice.currency
     }));
 
+    row.failureReason = order.failureReason;
     row.placedAt = order.placedAt;
 
     return row;
@@ -33,6 +34,7 @@ export const toDomain = (row: OrderOrmEntity): Order =>
         id: OrderId.fromString(row.id),
         customerId: row.customerId,
         status: row.status,
+        failureReason: row.failureReason,
         placedAt: row.placedAt,
         lines: row.lines.map((l) => 
             OrderLine.create({

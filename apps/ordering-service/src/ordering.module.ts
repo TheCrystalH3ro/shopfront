@@ -19,6 +19,12 @@ import { SystemClock } from "./infrastructure/clock/system-clock";
 import { TypeOrmOutboxStore } from "./infrastructure/messaging/typeorm-outbox.store";
 import { RabbitMqPublisher } from "./infrastructure/messaging/rabbitmq.publisher";
 import { OutboxRelay } from "./infrastructure/messaging/outbox-relay";
+import { TypeOrmUnitOfWork } from "./infrastructure/database/typeorm-unit-of-work";
+import { InboxProcessor } from "./infrastructure/messaging/inbox-processor";
+import { OrderSaga } from "./application/order/order-saga";
+import { MESSAGE_OUTBOX } from "./application/ports/message-outbox";
+import { TypeOrmMessageOutbox } from "./infrastructure/messaging/typeorm-message-outbox";
+import { OrderSagaListener } from "./infrastructure/messaging/order-saga.listener";
 
 @Module({
     imports: [
@@ -41,10 +47,15 @@ import { OutboxRelay } from "./infrastructure/messaging/outbox-relay";
         { provide: ORDER_REPOSITORY, useClass: TypeOrmOrderRepository },
         { provide: ORDER_READ_MODEL, useClass: TypeOrmOrderReadModel },
         { provide: PRODUCT_CATALOG_GATEWAY, useClass: HttpProductCatalogGateway },
+        { provide: MESSAGE_OUTBOX, useClass: TypeOrmMessageOutbox },
         { provide: CLOCK, useClass: SystemClock },
         TypeOrmOutboxStore,
         RabbitMqPublisher,
-        OutboxRelay
+        OutboxRelay,
+        TypeOrmUnitOfWork,
+        InboxProcessor,
+        OrderSaga,
+        OrderSagaListener
     ]
 })
 export class OrderingModule {}

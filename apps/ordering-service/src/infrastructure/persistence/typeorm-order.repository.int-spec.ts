@@ -7,6 +7,7 @@ import { Money } from '../../domain/order/money';
 import { TypeOrmOrderRepository } from './typeorm-order.repository';
 import { DomainEvent } from '../../shared/domain/domain-event';
 import { createTestDataSource } from '../database/test-database';
+import { TypeOrmUnitOfWork } from '../database/typeorm-unit-of-work';
 
 const anOrder = (): Order =>
   Order.place({
@@ -35,7 +36,7 @@ describe('TypeOrmOrderRepository (integration)', () => {
 
   beforeAll(async () => {
     dataSource = await createTestDataSource();
-    repository = new TypeOrmOrderRepository(dataSource);
+    repository = new TypeOrmOrderRepository(new TypeOrmUnitOfWork(dataSource));
   });
 
   beforeEach(async () => {

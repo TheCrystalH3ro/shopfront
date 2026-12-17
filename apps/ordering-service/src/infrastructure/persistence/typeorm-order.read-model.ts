@@ -11,6 +11,7 @@ const toView = (row: OrderOrmEntity): OrderView => (
     status: row.status,
     totalInCents: row.totalInCents,
     currency: row.currency,
+    failureReason: row.failureReason,
     placedAt: row.placedAt.toISOString(),
     lines: row.lines
 });

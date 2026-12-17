@@ -18,6 +18,8 @@ async function bootstrap() {
 
   app.useGlobalFilters(new DomainErrorFilter());
 
+  app.enableShutdownHooks();
+
   const config = app.get<ConfigService<Env, true>>(ConfigService);
 
   await app.listen(config.get('PORT', { infer: true }));

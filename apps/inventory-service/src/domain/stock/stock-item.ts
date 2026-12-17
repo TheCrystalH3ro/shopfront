@@ -67,4 +67,14 @@ export class StockItem
 
         this.state = { ...this.state, reserved: this.state.reserved + quantity };
     }
+
+    release(quantity: number): void
+    {
+        if (!Number.isInteger(quantity) || quantity < 1 || quantity > this.state.reserved)
+        {
+            throw new DomainError('RELEASE_INVALID', `Cannot releae ${quantity} of ${this.sku}`);
+        }
+
+        this.state = { ...this.state, reserved: this.state.reserved - quantity };
+    }
 }
